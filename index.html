@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Giftique Store</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#fffaf8;color:#2d211f}
+.top{background:#f5dddd;text-align:center;padding:10px;color:#7b5d58}
+.header{background:white;display:flex;justify-content:space-between;align-items:center;padding:25px 70px;box-shadow:0 5px 20px rgba(0,0,0,.05)}
+.logo{text-align:center}
+.logo .mark{font-size:55px;color:#b38b55;font-family:Georgia}
+.logo h2{letter-spacing:5px;margin:0;font-family:Georgia}
+.nav button{margin:5px;padding:12px 18px;border-radius:25px;border:1px solid #ead4d1;background:white;cursor:pointer}
+.hero{display:grid;grid-template-columns:1fr 1fr;background:#fff0ef;min-height:420px}
+.hero img{width:100%;height:420px;object-fit:cover}
+.hero-text{padding:70px}
+.hero-text h1{font-size:52px;margin:0;line-height:1.4}
+.hero-text span{color:#cf858a}
+.hero-text p{font-size:20px}
+.btn{background:#3a2e2a;color:white;border:none;border-radius:12px;padding:14px 28px;cursor:pointer}
+.section{width:88%;margin:45px auto}
+.title{text-align:center;font-size:32px}
+.filters{display:flex;gap:12px;justify-content:center;margin:25px 0;flex-wrap:wrap}
+select,input{padding:13px;border:1px solid #e1c8c8;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.product{background:white;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.product img{width:100%;height:210px;object-fit:cover}
+.product .info{padding:18px}
+.product h3{margin:0 0 8px}
+.product p{color:#777;font-size:14px}
+.price{color:#b85668;font-weight:bold;font-size:18px}
+.product button{width:100%;margin-top:12px;background:#b85668;color:white;border:none;border-radius:10px;padding:12px;cursor:pointer}
+.cart-box{background:white;border-radius:20px;padding:25px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.cart-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.cart-item button{background:#eee;color:#333;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+.checkout{display:none;margin-top:25px;background:#fff1f4;padding:25px;border-radius:18px}
+.checkout input{display:block;width:100%;margin:10px 0}
+.success{display:none;background:#e9fff0;color:#267a3d;padding:18px;border-radius:12px;margin-top:15px;text-align:center}
+.total{font-size:22px;font-weight:bold;color:#b85668;text-align:left;margin-top:20px}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr}.header{padding:20px;flex-direction:column}.hero-text{padding:35px}.hero-text h1{font-size:36px}}
+</style>
+</head>
+
+<body>
+
+<div class="top">🚚 توصيل سريع لجميع مناطق المملكة | 🛡️ دفع آمن | 🎁 تغليف فاخر</div>
+
+<header class="header">
+  <div>🔍 👤 🛍️ <b id="cartCount">0</b></div>
+  <div class="logo">
+    <div class="mark">G</div>
+    <h2>GIFTIQUE</h2>
+    <small>FOR EVERY MOMENT</small>
+  </div>
+  <div class="nav">
+    <button onclick="scrollToSection('products')">المتجر</button>
+    <button onclick="scrollToSection('cart')">السلة</button>
+    <button onclick="toggleLanguage()" id="langBtn">🌐 العربية</button>
+  </div>
+</header>
+
+<section class="hero">
+  <img src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=1200">
+  <div class="hero-text">
+    <h1 id="heroTitle">لحظاتهم تستحق<br><span>هدية تُخلدها</span></h1>
+    <p id="heroDesc">اختاري الهدية، أضيفيها للسلة، وأكملي الطلب بسهولة.</p>
+    <button class="btn" onclick="scrollToSection('products')" id="shopBtn">تسوقي الآن</button>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <h2 class="title" id="productsTitle">اختاري الهدية المناسبة</h2>
+
+  <div class="filters">
+    <select id="occasionFilter" onchange="renderProducts()">
+      <option value="all">كل المناسبات</option>
+      <option value="graduation">تخرج</option>
+      <option value="birthday">عيد ميلاد</option>
+      <option value="thanks">شكر</option>
+      <option value="romantic">رومانسي</option>
+    </select>
+
+    <select id="priceFilter" onchange="renderProducts()">
+      <option value="all">كل الأسعار</option>
+      <option value="low">أقل من 100</option>
+      <option value="mid">100 - 200</option>
+      <option value="high">أكثر من 200</option>
+    </select>
+  </div>
+
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<section class="section" id="cart">
+  <h2 class="title" id="cartTitle">سلة المشتريات</h2>
+
+  <div class="cart-box">
+    <div id="cartItems">السلة فارغة حاليًا.</div>
+    <div class="total" id="total">الإجمالي: 0 ريال</div>
+    <button class="btn" onclick="showCheckout()" id="checkoutBtn">إتمام الشراء</button>
+
+    <div class="checkout" id="checkoutForm">
+      <h3 id="checkoutTitle">بيانات الطلب</h3>
+      <input id="customerName" placeholder="الاسم الكامل">
+      <input id="customerPhone" placeholder="رقم الجوال">
+      <input id="customerAddress" placeholder="العنوان">
+      <button class="btn" onclick="placeOrder()" id="confirmBtn">تأكيد الطلب</button>
+    </div>
+
+    <div class="success" id="successMsg">تم استلام طلبك بنجاح 🎉</div>
+  </div>
+</section>
+
+<script>
+let lang="ar";
+let cart=[];
+
+const products=[
+  {id:1,ar:"صندوق التخرج",en:"Graduation Box",price:180,occasion:"graduation",img:"https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=600",descAr:"ورد + شوكولاتة + بطاقة تهنئة",descEn:"Flowers + Chocolate + Card"},
+  {id:2,ar:"صندوق عيد الميلاد",en:"Birthday Box",price:150,occasion:"birthday",img:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=600",descAr:"عطر صغير + كيك ميني + إكسسوار",descEn:"Mini perfume + Mini cake + Accessory"},
+  {id:3,ar:"صندوق الشكر",en:"Thank You Box",price:95,occasion:"thanks",img:"https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600",descAr:"قهوة مختصة + تمر فاخر + بطاقة",descEn:"Coffee + Dates + Card"},
+  {id:4,ar:"الصندوق الرومانسي",en:"Romantic Box",price:220,occasion:"romantic",img:"https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600",descAr:"ورد أحمر + شمعة + شوكولاتة",descEn:"Red roses + Candle + Chocolate"},
+  {id:5,ar:"صندوق الأم الفاخر",en:"Luxury Mom Box",price:260,occasion:"thanks",img:"https://images.unsplash.com/photo-1512909006721-3d6018887383?w=600",descAr:"عطر + شمعة + تمر فاخر",descEn:"Perfume + Candle + Dates"},
+  {id:6,ar:"صندوق الصديقة",en:"Best Friend Box",price:120,occasion:"birthday",img:"https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600",descAr:"إكسسوار + سناك + بطاقة",descEn:"Accessory + Snacks + Card"}
+];
+
+function priceType(price){
+  if(price<100)return"low";
+  if(price<=200)return"mid";
+  return"high";
+}
+
+function renderProducts(){
+  const occasion=document.getElementById("occasionFilter").value;
+  const price=document.getElementById("priceFilter").value;
+  const grid=document.getElementById("productGrid");
+  grid.innerHTML="";
+
+  products.filter(p=>{
+    return (occasion==="all"||p.occasion===occasion) && (price==="all"||priceType(p.price)===price);
+  }).forEach(p=>{
+    grid.innerHTML+=`
+      <div class="product">
+        <img src="${p.img}">
+        <div class="info">
+          <h3>${lang==="ar"?p.ar:p.en}</h3>
+          <p>${lang==="ar"?p.descAr:p.descEn}</p>
+          <div class="price">${p.price} ${lang==="ar"?"ريال":"SAR"}</div>
+          <button onclick="addToCart(${p.id})">${lang==="ar"?"أضيفي للسلة":"Add to Cart"}</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function addToCart(id){
+  const item=products.find(p=>p.id===id);
+  cart.push(item);
+  updateCart();
+  alert(lang==="ar" ? "تمت إضافة المنتج للسلة 🛍️" : "Added to cart 🛍️");
+}
+
+function updateCart(){
+  document.getElementById("cartCount").innerText=cart.length;
+  const box=document.getElementById("cartItems");
+  const total=cart.reduce((sum,item)=>sum+item.price,0);
+
+  if(cart.length===0){
+    box.innerHTML=lang==="ar"?"السلة فارغة حاليًا.":"Your cart is empty.";
+  }else{
+    box.innerHTML="";
+    cart.forEach((item,index)=>{
+      box.innerHTML+=`
+        <div class="cart-item">
+          <span>${lang==="ar"?item.ar:item.en} - ${item.price} ${lang==="ar"?"ريال":"SAR"}</span>
+          <button onclick="removeItem(${index})">${lang==="ar"?"حذف":"Remove"}</button>
+        </div>
+      `;
+    });
+  }
+
+  document.getElementById("total").innerText=
+    lang==="ar" ? `الإجمالي: ${total} ريال` : `Total: ${total} SAR`;
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  updateCart();
+}
+
+function showCheckout(){
+  if(cart.length===0){
+    alert(lang==="ar"?"السلة فارغة. اختاري هدية أولًا.":"Cart is empty. Choose a gift first.");
+    return;
+  }
+  document.getElementById("checkoutForm").style.display="block";
+}
+
+function placeOrder(){
+  let name=document.getElementById("customerName").value;
+  let phone=document.getElementById("customerPhone").value;
+  let address=document.getElementById("customerAddress").value;
+
+  if(!name||!phone||!address){
+    alert(lang==="ar"?"رجاءً املئي كل البيانات.":"Please fill all fields.");
+    return;
+  }
+
+  document.getElementById("successMsg").style.display="block";
+  cart=[];
+  updateCart();
+  document.getElementById("checkoutForm").style.display="none";
+}
+
+function scrollToSection(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function toggleLanguage(){
+  lang=lang==="ar"?"en":"ar";
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.getElementById("langBtn").innerText=lang==="ar"?"🌐 العربية":"🌐 English";
+
+  document.getElementById("heroTitle").innerHTML=lang==="ar"?"لحظاتهم تستحق<br><span>هدية تُخلدها</span>":"Moments deserve<br><span>a memorable gift</span>";
+  document.getElementById("heroDesc").innerText=lang==="ar"?"اختاري الهدية، أضيفيها للسلة، وأكملي الطلب بسهولة.":"Choose a gift, add it to cart, and complete checkout easily.";
+  document.getElementById("shopBtn").innerText=lang==="ar"?"تسوقي الآن":"Shop Now";
+  document.getElementById("productsTitle").innerText=lang==="ar"?"اختاري الهدية المناسبة":"Choose the Perfect Gift";
+  document.getElementById("cartTitle").innerText=lang==="ar"?"سلة المشتريات":"Shopping Cart";
+  document.getElementById("checkoutBtn").innerText=lang==="ar"?"إتمام الشراء":"Checkout";
+  document.getElementById("checkoutTitle").innerText=lang==="ar"?"بيانات الطلب":"Order Details";
+  document.getElementById("confirmBtn").innerText=lang==="ar"?"تأكيد الطلب":"Confirm Order";
+
+  renderProducts();
+  updateCart();
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
